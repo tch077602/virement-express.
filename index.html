@@ -3,105 +3,351 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Virement Express — Suivi de Transaction</title>
+  <title>VIREMENT EXPRESS</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0b1120; color: #f8fafc; padding: 18px; }
-    .card { max-width: 620px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 20px; }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #1f2937; padding-bottom: 14px; margin-bottom: 18px; }
-    .brand { font-size: 1.25rem; font-weight: 700; color: #38bdf8; }
-    .paypal-tag { font-size: 0.8rem; background: #172554; color: #93c5fd; padding: 5px 10px; border-radius: 999px; border: 1px solid #1d4ed8; }
-    .status-box { background: #0f172a; border: 1px solid #334155; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
-    .badge { display: inline-block; background: rgba(245, 158, 11, 0.15); color: #fbbf24; font-weight: 700; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px; }
-    .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed #1e293b; font-size: 0.95rem; }
-    .row:last-child { border-bottom: none; }
-    .label { color: #94a3b8; }
-    .val { font-weight: 600; text-align: right; }
-    .form-section { background: #0b1120; border: 1px solid #1e293b; border-radius: 10px; padding: 16px; }
-    .form-section h2 { margin: 0 0 12px; font-size: 1rem; color: #e2e8f0; }
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 5px; }
-    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #111827; color: #fff; font-size: 0.95rem; }
-    textarea { min-height: 70px; }
-    button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
-    button:active { opacity: 0.85; }
-    .hint { margin-top: 12px; font-size: 0.8rem; color: #94a3b8; line-height: 1.45; }
+    :root {
+      --bg: #070d19;
+      --card: #0e1729;
+      --card-2: #131f36;
+      --border: #1e2f4d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --warn-bg: #3b2608;
+      --warn-text: #fbbf24;
+      --badge-bg: #172554;
+      --badge-text: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 1rem;
+    }
+
+    .pill {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-banner {
+      display: inline-block;
+      width: fit-content;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.92rem;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .label {
+      color: var(--muted);
+    }
+
+    .value {
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin-bottom: 2px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    .sync-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
+  <div class="container">
+    <div class="topbar">
       <div class="brand">VIREMENT EXPRESS</div>
-      <div class="paypal-tag">Compte PayPal actif</div>
+      <div class="pill">Compte PayPal actif</div>
     </div>
 
-    <div class="status-box">
-      <div id="badgeStatut" class="badge">TRANSACTION EN COURS</div>
-      <div class="row"><span class="label">Référence :</span><span id="outRef" class="val">TRX-001</span></div>
-      <div class="row"><span class="label">Bénéficiaire :</span><span id="outBenef" class="val">—</span></div>
-      <div class="row"><span class="label">Canal / Compte :</span><span id="outCompte" class="val">PayPal</span></div>
-      <div class="row"><span class="label">Coordonnées / Identifiant :</span><span id="outCoord" class="val">—</span></div>
-      <div class="row"><span class="label">Montant :</span><span id="outMontant" class="val">—</span></div>
-      <div class="row"><span class="label">Message / Note :</span><span id="outMsg" class="val">En cours de traitement...</span></div>
+    <!-- Affichage en direct de la transaction -->
+    <div class="card">
+      <div id="badgeStatut" class="status-banner">TRANSACTION EN COURS</div>
+
+      <div class="row">
+        <span class="label">Référence</span>
+        <span id="outRef" class="value">TRX-001</span>
+      </div>
+      <div class="row">
+        <span class="label">Bénéficiaire</span>
+        <span id="outBenef" class="value">—</span>
+      </div>
+      <div class="row">
+        <span class="label">Canal / Compte</span>
+        <span id="outCompte" class="value">PayPal</span>
+      </div>
+      <div class="row">
+        <span class="label">Coordonnées / Identifiant</span>
+        <span id="outCoord" class="value">—</span>
+      </div>
+      <div class="row">
+        <span class="label">Montant</span>
+        <span id="outMontant" class="value">—</span>
+      </div>
+      <div class="row">
+        <span class="label">Message / Note</span>
+        <span id="outMsg" class="value">En cours de traitement...</span>
+      </div>
     </div>
 
-    <div class="form-section">
-      <h2>Préparer / Lancer la transaction (avant d'envoyer le lien)</h2>
+    <!-- Formulaire de lancement de transaction -->
+    <div class="card">
+      <h2>Préparer / Lancer la transaction</h2>
+      <p class="subtitle">Chaque validation met à jour l'affichage en ligne pour toute personne ouvrant le lien.</p>
+
       <div class="field">
         <label for="inBenef">Nom du bénéficiaire</label>
         <input id="inBenef" type="text" placeholder="Ex. : Jean Dupont" />
       </div>
+
       <div class="field">
         <label for="inCompte">Type de compte / canal</label>
         <select id="inCompte">
-          <option value="PayPal">PayPal</option>
-          <option value="N26">N26</option>
-          <option value="Virement bancaire (SEPA / IBAN)">Virement bancaire (SEPA / IBAN)</option>
-          <option value="Autre compte">Autre compte</option>
+          <option value="PayPal" selected>PayPal</option>
+          <option value="Virement bancaire">Virement bancaire</option>
+          <option value="Mobile Money">Mobile Money</option>
+          <option value="Autre">Autre</option>
         </select>
       </div>
+
       <div class="field">
         <label for="inCoord">Coordonnées fournies (IBAN, email PayPal, ID...)</label>
         <input id="inCoord" type="text" placeholder="Ex. : client@exemple.fr ou FR76..." />
       </div>
+
       <div class="field">
         <label for="inMontant">Montant</label>
         <input id="inMontant" type="text" placeholder="Ex. : 250,00 €" />
       </div>
+
       <div class="field">
         <label for="inRef">Référence de transaction</label>
         <input id="inRef" type="text" placeholder="Ex. : VE-2026-849" />
       </div>
+
       <div class="field">
         <label for="inMsg">Message d'accompagnement</label>
         <textarea id="inMsg" placeholder="Ex. : Virement initié, vérification en cours..."></textarea>
       </div>
+
       <button id="btnLancer" type="button">Lancer la transaction</button>
-      <p class="hint">
-        Note : Cet affichage est une interface de suivi/simulation. Pour qu'un destinataire voie ces informations depuis son propre Chrome ou Safari via ton lien, la page doit être hébergée en ligne et reliée à une base de données en ligne (comme Firebase Firestore).
-      </p>
+      <p id="etatSync" class="sync-note">Synchronisation Firestore active</p>
     </div>
   </div>
 
-  <script>
-    const setText = (id, val) => { document.getElementById(id).textContent = val || "—"; };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    document.getElementById("btnLancer").addEventListener("click", () => {
-      const benef = document.getElementById("inBenef").value.trim();
-      const compte = document.getElementById("inCompte").value;
-      const coord = document.getElementById("inCoord").value.trim();
-      const montant = document.getElementById("inMontant").value.trim();
-      const ref = document.getElementById("inRef").value.trim() || ("TRX-" + Math.floor(100 + Math.random() * 900));
-      const msg = document.getElementById("inMsg").value.trim() || "Transaction en cours d'acheminement...";
+    // Remplace uniquement ces valeurs par celles de ton projet Firebase
+    const firebaseConfig = {
+      // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-      setText("outBenef", benef);
-      setText("outCompte", compte);
-      setText("outCoord", coord);
-      setText("outMontant", montant);
-      setText("outRef", ref);
-      setText("outMsg", msg);
-      document.getElementById("badgeStatut").textContent = "TRANSACTION EN COURS";
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyApcCxM3Gm2M8nwoarhNJrSu2f1ZkCZMKU",
+  authDomain: "virement-express.firebaseapp.com",
+  projectId: "virement-express",
+  storageBucket: "virement-express.firebasestorage.app",
+  messagingSenderId: "904990414009",
+  appId: "1:904990414009:web:b7e6109a0bc56964757768",
+  measurementId: "G-RMWNM83P9S"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const transactionRef = doc(db, "transactions", "courante");
+
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val || "—";
+    };
+
+    function afficherTransaction(data) {
+      if (!data) return;
+      setText("outRef", data.ref);
+      setText("outBenef", data.benef);
+      setText("outCompte", data.compte);
+      setText("outCoord", data.coord);
+      setText("outMontant", data.montant);
+      setText("outMsg", data.msg);
+      const badge = document.getElementById("badgeStatut");
+      if (badge) badge.textContent = data.statut || "TRANSACTION EN COURS";
+    }
+
+    onSnapshot(transactionRef, (snap) => {
+      if (snap.exists()) {
+        afficherTransaction(snap.data());
+      }
     });
+
+    const btn = document.getElementById("btnLancer");
+    const etatSync = document.getElementById("etatSync");
+
+    if (btn) {
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        if (etatSync) etatSync.textContent = "Envoi vers la base de données...";
+
+        try {
+          const nouvelleTransaction = {
+            benef: document.getElementById("inBenef")?.value.trim() || "—",
+            compte: document.getElementById("inCompte")?.value || "PayPal",
+            coord: document.getElementById("inCoord")?.value.trim() || "—",
+            montant: document.getElementById("inMontant")?.value.trim() || "—",
+            ref: document.getElementById("inRef")?.value.trim() || ("TRX-" + Math.floor(100 + Math.random() * 900)),
+            msg: document.getElementById("inMsg")?.value.trim() || "En cours de traitement...",
+            statut: "TRANSACTION EN COURS",
+            misAJourLe: new Date().toISOString()
+          };
+
+          await setDoc(transactionRef, nouvelleTransaction);
+          if (etatSync) etatSync.textContent = "Transaction enregistrée en ligne.";
+        } catch (err) {
+          if (etatSync) etatSync.textContent = "Erreur d'enregistrement : vérifie tes clés Firebase et les règles Firestore.";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
   </script>
 </body>
 </html>
