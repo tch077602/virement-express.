@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virement Express — Suivi de Transaction</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; padding: 18px; }
+    .card { max-width: 620px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #1f2937; padding-bottom: 14px; margin-bottom: 18px; }
+    .brand { font-size: 1.25rem; font-weight: 700; color: #38bdf8; }
+    .paypal-tag { font-size: 0.8rem; background: #172554; color: #93c5fd; padding: 5px 10px; border-radius: 999px; border: 1px solid #1d4ed8; }
+    .status-box { background: #0f172a; border: 1px solid #334155; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
+    .badge { display: inline-block; background: rgba(245, 158, 11, 0.15); color: #fbbf24; font-weight: 700; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed #1e293b; font-size: 0.95rem; }
+    .row:last-child { border-bottom: none; }
+    .label { color: #94a3b8; }
+    .val { font-weight: 600; text-align: right; }
+    .form-section { background: #0b1120; border: 1px solid #1e293b; border-radius: 10px; padding: 16px; }
+    .form-section h2 { margin: 0 0 12px; font-size: 1rem; color: #e2e8f0; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #111827; color: #fff; font-size: 0.95rem; }
+    textarea { min-height: 70px; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    button:active { opacity: 0.85; }
+    .hint { margin-top: 12px; font-size: 0.8rem; color: #94a3b8; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand">VIREMENT EXPRESS</div>
+      <div class="paypal-tag">Compte PayPal actif</div>
+    </div>
+
+    <div class="status-box">
+      <div id="badgeStatut" class="badge">TRANSACTION EN COURS</div>
+      <div class="row"><span class="label">Référence :</span><span id="outRef" class="val">TRX-001</span></div>
+      <div class="row"><span class="label">Bénéficiaire :</span><span id="outBenef" class="val">—</span></div>
+      <div class="row"><span class="label">Canal / Compte :</span><span id="outCompte" class="val">PayPal</span></div>
+      <div class="row"><span class="label">Coordonnées / Identifiant :</span><span id="outCoord" class="val">—</span></div>
+      <div class="row"><span class="label">Montant :</span><span id="outMontant" class="val">—</span></div>
+      <div class="row"><span class="label">Message / Note :</span><span id="outMsg" class="val">En cours de traitement...</span></div>
+    </div>
+
+    <div class="form-section">
+      <h2>Préparer / Lancer la transaction (avant d'envoyer le lien)</h2>
+      <div class="field">
+        <label for="inBenef">Nom du bénéficiaire</label>
+        <input id="inBenef" type="text" placeholder="Ex. : Jean Dupont" />
+      </div>
+      <div class="field">
+        <label for="inCompte">Type de compte / canal</label>
+        <select id="inCompte">
+          <option value="PayPal">PayPal</option>
+          <option value="N26">N26</option>
+          <option value="Virement bancaire (SEPA / IBAN)">Virement bancaire (SEPA / IBAN)</option>
+          <option value="Autre compte">Autre compte</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="inCoord">Coordonnées fournies (IBAN, email PayPal, ID...)</label>
+        <input id="inCoord" type="text" placeholder="Ex. : client@exemple.fr ou FR76..." />
+      </div>
+      <div class="field">
+        <label for="inMontant">Montant</label>
+        <input id="inMontant" type="text" placeholder="Ex. : 250,00 €" />
+      </div>
+      <div class="field">
+        <label for="inRef">Référence de transaction</label>
+        <input id="inRef" type="text" placeholder="Ex. : VE-2026-849" />
+      </div>
+      <div class="field">
+        <label for="inMsg">Message d'accompagnement</label>
+        <textarea id="inMsg" placeholder="Ex. : Virement initié, vérification en cours..."></textarea>
+      </div>
+      <button id="btnLancer" type="button">Lancer la transaction</button>
+      <p class="hint">
+        Note : Cet affichage est une interface de suivi/simulation. Pour qu'un destinataire voie ces informations depuis son propre Chrome ou Safari via ton lien, la page doit être hébergée en ligne et reliée à une base de données en ligne (comme Firebase Firestore).
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const setText = (id, val) => { document.getElementById(id).textContent = val || "—"; };
+
+    document.getElementById("btnLancer").addEventListener("click", () => {
+      const benef = document.getElementById("inBenef").value.trim();
+      const compte = document.getElementById("inCompte").value;
+      const coord = document.getElementById("inCoord").value.trim();
+      const montant = document.getElementById("inMontant").value.trim();
+      const ref = document.getElementById("inRef").value.trim() || ("TRX-" + Math.floor(100 + Math.random() * 900));
+      const msg = document.getElementById("inMsg").value.trim() || "Transaction en cours d'acheminement...";
+
+      setText("outBenef", benef);
+      setText("outCompte", compte);
+      setText("outCoord", coord);
+      setText("outMontant", montant);
+      setText("outRef", ref);
+      setText("outMsg", msg);
+      document.getElementById("badgeStatut").textContent = "TRANSACTION EN COURS";
+    });
+  </script>
+</body>
+</html>
